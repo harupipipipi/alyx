@@ -3,7 +3,8 @@ name = "alyx-compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
-alyx-ir = { path = "../alyx-ir" }
-alyx-plan = { path = "../alyx-plan" }
+alyx-ir = { path = "../alyx-core/alyx-ir" }
+alyx-plan = { path = "../alyx-core/alyx-plan" }

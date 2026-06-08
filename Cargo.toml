@@ -1,12 +1,14 @@
 [workspace]
 members = [
-    "alyx-compiler",
-    "alyx-ir",
-    "alyx-plan",
+    "crates/alyx-compiler",
+    "crates/alyx-core",
+    "crates/alyx-core/alyx-ir",
+    "crates/alyx-core/alyx-plan",
 ]
 resolver = "2"
 
 [workspace.package]
-edition = "2021"
+edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/naoshinn/alyx-core"
 version = "0.1.0"

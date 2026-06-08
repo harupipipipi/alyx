@@ -11,6 +11,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "alyx-core"
+version = "0.1.0"
+dependencies = [
+ "alyx-compiler",
+ "alyx-executor",
+ "alyx-ir",
+ "alyx-plan",
+]
+
+[[package]]
+name = "alyx-executor"
+version = "0.1.0"
+
+[[package]]
 name = "alyx-ir"
 version = "0.1.0"
 

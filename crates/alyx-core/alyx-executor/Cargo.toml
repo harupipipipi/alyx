@@ -1,8 +1,8 @@
 [package]
-name = "alyx-plan"
+name = "alyx-executor"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [dependencies]
-alyx-ir = { path = "../alyx-ir" }
