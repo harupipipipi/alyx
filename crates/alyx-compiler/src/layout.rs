@@ -1,5 +1,5 @@
-use alyx_ir::{Container, FlexDirection, Layout, Size};
-use alyx_plan::RpNode;
+use alyx_core::ir::{Container, FlexDirection, Layout, Size};
+use alyx_core::plan::RpNode;
 
 use crate::compile::compile_to_rp;
 use crate::context::CompileContext;

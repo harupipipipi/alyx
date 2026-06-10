@@ -1,5 +1,5 @@
-use alyx_ir::{IrNode, Rect, Size};
-use alyx_plan::{
+use alyx_core::ir::{IrNode, Rect, Size};
+use alyx_core::plan::{
     CompilerOutput, EventType, RenderingPlan, ResolvedHitArea, RpImage, RpNode, RpText,
 };
 

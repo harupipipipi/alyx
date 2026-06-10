@@ -5,6 +5,7 @@ members = [
     "crates/alyx-core/alyx-ir",
     "crates/alyx-core/alyx-plan",
     "crates/alyx-core/alyx-executor",
+    "crates/alyx-wgpu-renderer",
 ]
 resolver = "2"
 

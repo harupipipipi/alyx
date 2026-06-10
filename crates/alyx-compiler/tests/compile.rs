@@ -1,9 +1,9 @@
 use alyx_compiler::compile;
-use alyx_ir::{
+use alyx_core::ir::{
     Align, Color, Container, FlexDirection, FlexLayout, Font, HitArea, Image, ImageSource,
     ImageStyle, IrNode, Justify, Layout, Padding, Rect, Size, Text, TextStyle,
 };
-use alyx_plan::{EventType, RpNode, RpText};
+use alyx_core::plan::{EventType, RpNode, RpText};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

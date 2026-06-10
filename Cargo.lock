@@ -6,15 +6,13 @@ version = 4
 name = "alyx-compiler"
 version = "0.1.0"
 dependencies = [
- "alyx-ir",
- "alyx-plan",
+ "alyx-core",
 ]
 
 [[package]]
 name = "alyx-core"
 version = "0.1.0"
 dependencies = [
- "alyx-compiler",
  "alyx-executor",
  "alyx-ir",
  "alyx-plan",
@@ -33,4 +31,11 @@ name = "alyx-plan"
 version = "0.1.0"
 dependencies = [
  "alyx-ir",
+]
+
+[[package]]
+name = "alyx-wgpu-renderer"
+version = "0.1.0"
+dependencies = [
+ "alyx-core",
 ]

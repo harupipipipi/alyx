@@ -1,4 +1,4 @@
-use alyx_plan::{EventPlan, HandlerTable};
+use alyx_core::plan::{EventPlan, HandlerTable};
 
 pub(crate) struct CompileContext<Msg> {
     pub ep: EventPlan,
