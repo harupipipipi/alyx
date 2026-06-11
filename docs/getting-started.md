@@ -11,7 +11,8 @@ cargo build
 Use widgets and convert to IR with `IntoIr`.
 
 ```rust
-use alyx_core::{ir::*, runtime::App, widgets::*};
+use alyx_core::ir::*;
+use alyx_widgets::*;
 
 let root = Widget::Container(ContainerWidget {
     children: vec![
@@ -21,17 +22,17 @@ let root = Widget::Container(ContainerWidget {
             on_click: None,
         }),
     ],
-    layout: alyx_ir::Layout::Flex(alyx_ir::FlexLayout {
-        direction: alyx_ir::FlexDirection::Column,
+    layout: Layout::Flex(FlexLayout {
+        direction: FlexDirection::Column,
         gap: 8.0,
-        padding: alyx_ir::Padding {
+        padding: Padding {
             left: 8.0,
             top: 8.0,
             right: 8.0,
             bottom: 8.0,
         },
-        align: alyx_ir::Align::Start,
-        justify: alyx_ir::Justify::Start,
+        align: Align::Start,
+        justify: Justify::Start,
     }),
 }).into_ir();
 ```
@@ -39,7 +40,7 @@ let root = Widget::Container(ContainerWidget {
 ## 3) Compile and render
 
 ```rust
-let output = alyx_core::compiler::compile(&root, alyx_ir::Size { width: 320.0, height: 120.0 });
+let output = alyx_compiler::compile(&root, Size { width: 320.0, height: 120.0 });
 println!("nodes: {}", output.rp.nodes.len());
 ```
 
@@ -48,29 +49,20 @@ println!("nodes: {}", output.rp.nodes.len());
 Implement `App`, then connect `HeadlessRuntime` + a renderer.
 
 ```rust
-use alyx_core::runtime::{App, HeadlessRuntime};
-use alyx_executor::MemoryRenderer;
+use alyx_core::{executor::MemoryRenderer, ir::Size};
+use alyx_runtime::{App, HeadlessRuntime};
 
-let mut runtime = HeadlessRuntime::new(MyApp, alyx_ir::Size { width: 320.0, height: 120.0 });
+let mut runtime = HeadlessRuntime::new(MyApp, Size { width: 320.0, height: 120.0 });
 let mut renderer = MemoryRenderer::default();
 runtime.step(&mut renderer);
 ```
 
-## 5) Ergonomic core API entry points
+## 5) Ergonomic widget API entry points
 
-`alyx-core` also provides compact helpers through `prelude::*`:
+`alyx-widgets` provides compact helpers:
 
 - `text("label")`
 - `button("label") -> ButtonBuilder`
 - `row([..])` and `column([..])`
 
-`run` is also available as a minimal convenience for building a runtime instance:
-
-```rust
-use alyx_core::prelude::{self, run, App};
-
-// returns a HeadlessRuntime without manually naming runtime types
-let _runtime = run(MyApp, alyx_core::ir::Size { width: 320.0, height: 120.0 });
-```
-
-If you prefer explicit control, keep using `HeadlessRuntime::new` directly.
+`alyx-core` is intentionally thin and does not re-export widgets or runtime.

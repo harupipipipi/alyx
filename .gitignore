@@ -1,5 +1,5 @@
 target/
-docs/ja/spec.md
+docs/ja/
 dist/
 /.tmp-serve.log
 /.tmp-serve.err

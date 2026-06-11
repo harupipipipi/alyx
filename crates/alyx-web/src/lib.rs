@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 
-use alyx_ir::{AccessibilityMetadata, Role};
-use alyx_plan::{EventPlan, EventType, RenderingPlan, RpImage, RpNode, RpText};
+use alyx_core::ir::{AccessibilityMetadata, Role};
+use alyx_core::plan::{
+    EventPlan, EventType, RenderingElement, RenderingPlan, RpImage, RpNode, RpText,
+};
 
 #[derive(Clone, Debug)]
 pub enum BrowserEvent {
@@ -72,6 +74,20 @@ pub struct RuntimeEvent {
 }
 
 pub fn rendering_plan_to_css_canvas(plan: &RenderingPlan) -> String {
+    rendering_plan_to_css_canvas_with_event_plan(plan, None)
+}
+
+pub fn rendering_plan_to_css_canvas_with_events(
+    plan: &RenderingPlan,
+    event_plan: &EventPlan,
+) -> String {
+    rendering_plan_to_css_canvas_with_event_plan(plan, Some(event_plan))
+}
+
+fn rendering_plan_to_css_canvas_with_event_plan(
+    plan: &RenderingPlan,
+    event_plan: Option<&EventPlan>,
+) -> String {
     let accessibility_by_element = accessibility_by_element(&plan.accessibility);
     let mut out = String::new();
     out.push_str("<div class=\"alyx-canvas\">\\n");
@@ -79,11 +95,13 @@ pub fn rendering_plan_to_css_canvas(plan: &RenderingPlan) -> String {
         match node {
             RpNode::Text(text) => {
                 let metadata = accessibility_by_element.get(&element_key(text.element));
-                out.push_str(&render_text_node(text, metadata));
+                let event_target = event_plan.and_then(|plan| event_target_for_text(text, plan));
+                out.push_str(&render_text_node(text, metadata, event_target));
             }
             RpNode::Image(image) => {
                 let metadata = accessibility_by_element.get(&element_key(image.element));
-                out.push_str(&render_image_node(image, metadata));
+                let event_target = event_plan.and_then(|plan| event_target_for_image(image, plan));
+                out.push_str(&render_image_node(image, metadata, event_target));
             }
         }
     }
@@ -95,11 +113,36 @@ pub fn export_static_html(plan: &RenderingPlan, title: &str) -> String {
     export_static_html_with_endpoint(plan, title, "/__alyx_event")
 }
 
+pub fn export_static_html_with_events(
+    plan: &RenderingPlan,
+    event_plan: &EventPlan,
+    title: &str,
+) -> String {
+    export_static_html_with_events_and_endpoint(plan, event_plan, title, "/__alyx_event")
+}
+
 pub fn export_static_html_with_endpoint(
     plan: &RenderingPlan,
     title: &str,
     event_endpoint: &str,
 ) -> String {
+    export_static_html_body(title, &rendering_plan_to_css_canvas(plan), event_endpoint)
+}
+
+pub fn export_static_html_with_events_and_endpoint(
+    plan: &RenderingPlan,
+    event_plan: &EventPlan,
+    title: &str,
+    event_endpoint: &str,
+) -> String {
+    export_static_html_body(
+        title,
+        &rendering_plan_to_css_canvas_with_events(plan, event_plan),
+        event_endpoint,
+    )
+}
+
+fn export_static_html_body(title: &str, canvas: &str, event_endpoint: &str) -> String {
     format!(
         "<!doctype html>
 <html><head><meta charset=\"utf-8\"><title>{}</title></head>
@@ -109,17 +152,23 @@ pub fn export_static_html_with_endpoint(
 </body>
 </html>",
         title,
-        rendering_plan_to_css_canvas(plan),
+        canvas,
         js_event_bridge(event_endpoint)
     )
 }
 
-fn render_text_node(node: &RpText, metadata: Option<&AccessibilityMetadata>) -> String {
+fn render_text_node(
+    node: &RpText,
+    metadata: Option<&AccessibilityMetadata>,
+    event_target: Option<RenderingElement>,
+) -> String {
     let metadata_attrs = accessibility_attrs(metadata);
+    let event_attrs = event_target_attrs(event_target);
     format!(
-        "<p data-node-id=\"{}\" data-element-id=\"{}\"{} style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px; font-size:{}px\">{}</p>\\n",
+        "<p data-node-id=\"{}\" data-element-id=\"{}\"{}{} style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px; font-size:{}px\">{}</p>\\n",
         node.element.node_id.0,
         node.element.element_id.0,
+        event_attrs,
         if metadata_attrs.is_empty() {
             String::new()
         } else {
@@ -134,18 +183,24 @@ fn render_text_node(node: &RpText, metadata: Option<&AccessibilityMetadata>) -> 
     )
 }
 
-fn render_image_node(node: &RpImage, metadata: Option<&AccessibilityMetadata>) -> String {
+fn render_image_node(
+    node: &RpImage,
+    metadata: Option<&AccessibilityMetadata>,
+    event_target: Option<RenderingElement>,
+) -> String {
     let metadata_attrs = accessibility_attrs(metadata);
+    let event_attrs = event_target_attrs(event_target);
     let attr_prefix = if metadata_attrs.is_empty() {
         String::new()
     } else {
         format!(" {}", metadata_attrs)
     };
     match &node.src {
-        alyx_ir::ImageSource::Path(path) => format!(
-            "<img data-node-id=\"{}\" data-element-id=\"{}\"{} src=\"{}\" style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px\"/>\\n",
+        alyx_core::ir::ImageSource::Path(path) => format!(
+            "<img data-node-id=\"{}\" data-element-id=\"{}\"{}{} src=\"{}\" style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px\"/>\\n",
             node.element.node_id.0,
             node.element.element_id.0,
+            event_attrs,
             attr_prefix,
             path.display(),
             node.x,
@@ -153,10 +208,11 @@ fn render_image_node(node: &RpImage, metadata: Option<&AccessibilityMetadata>) -
             node.width,
             node.height
         ),
-        alyx_ir::ImageSource::Url(url) => format!(
-            "<img data-node-id=\"{}\" data-element-id=\"{}\"{} src=\"{}\" style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px\"/>\\n",
+        alyx_core::ir::ImageSource::Url(url) => format!(
+            "<img data-node-id=\"{}\" data-element-id=\"{}\"{}{} src=\"{}\" style=\"position:absolute; left:{}px; top:{}px; width:{}px; height:{}px\"/>\\n",
             node.element.node_id.0,
             node.element.element_id.0,
+            event_attrs,
             attr_prefix,
             url,
             node.x,
@@ -164,9 +220,19 @@ fn render_image_node(node: &RpImage, metadata: Option<&AccessibilityMetadata>) -
             node.width,
             node.height
         ),
-        alyx_ir::ImageSource::Bytes(_) => {
+        alyx_core::ir::ImageSource::Bytes(_) => {
             "<!-- binary image unavailable in static export -->\\n".to_string()
         }
+    }
+}
+
+fn event_target_attrs(target: Option<RenderingElement>) -> String {
+    match target {
+        Some(target) => format!(
+            " data-event-node-id=\"{}\" data-event-element-id=\"{}\"",
+            target.node_id.0, target.element_id.0
+        ),
+        None => String::new(),
     }
 }
 
@@ -444,7 +510,7 @@ pub fn parse_browser_event(payload: &str) -> Option<BrowserEvent> {
 }
 
 fn accessibility_by_element(
-    plan: &alyx_plan::AccessibilityPlan,
+    plan: &alyx_core::plan::AccessibilityPlan,
 ) -> HashMap<(u64, u64), AccessibilityMetadata> {
     let mut map = HashMap::with_capacity(plan.entries.len());
     for entry in &plan.entries {
@@ -496,8 +562,41 @@ fn accessibility_attrs(metadata: Option<&AccessibilityMetadata>) -> String {
     attrs.join(" ")
 }
 
-fn element_key(element: alyx_plan::RenderingElement) -> (u64, u64) {
+fn element_key(element: alyx_core::plan::RenderingElement) -> (u64, u64) {
     (element.node_id.0, element.element_id.0)
+}
+
+fn event_target_for_text(node: &RpText, event_plan: &EventPlan) -> Option<RenderingElement> {
+    event_target_for_rect(node.x, node.y, node.width, node.height, event_plan)
+}
+
+fn event_target_for_image(node: &RpImage, event_plan: &EventPlan) -> Option<RenderingElement> {
+    event_target_for_rect(node.x, node.y, node.width, node.height, event_plan)
+}
+
+fn event_target_for_rect(
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+    event_plan: &EventPlan,
+) -> Option<RenderingElement> {
+    let center_x = x + width / 2.0;
+    let center_y = y + height / 2.0;
+    event_plan
+        .hit_areas
+        .iter()
+        .filter(|area| {
+            center_x >= area.rect.x
+                && center_y >= area.rect.y
+                && center_x <= area.rect.x + area.rect.width
+                && center_y <= area.rect.y + area.rect.height
+        })
+        .max_by(|left, right| left.z_index.cmp(&right.z_index))
+        .map(|area| RenderingElement {
+            node_id: area.node_id,
+            element_id: area.element_id,
+        })
 }
 
 fn event_id(value: Option<&serde_json::Value>) -> Option<u64> {
@@ -527,8 +626,8 @@ pub fn js_event_bridge(endpoint: &str) -> String {
     if (!target || !target.dataset) {{
       return {{}};
     }}
-    const node = Number(target.dataset.nodeId || 0);
-    const element = Number(target.dataset.elementId || 0);
+    const node = Number(target.dataset.eventNodeId || target.dataset.nodeId || 0);
+    const element = Number(target.dataset.eventElementId || target.dataset.elementId || 0);
     const ids = {{}};
 
     if (Number.isFinite(node) && node > 0) {{
@@ -646,37 +745,37 @@ mod tests {
     #[test]
     fn rendering_plan_to_canvas_includes_accessibility_attrs() {
         let plan = RenderingPlan {
-            nodes: vec![RpNode::Text(alyx_plan::RpText {
+            nodes: vec![RpNode::Text(alyx_core::plan::RpText {
                 x: 0.0,
                 y: 0.0,
                 width: 10.0,
                 height: 12.0,
                 content: "hello".to_string(),
-                style: alyx_plan::RpTextStyle {
-                    font: alyx_ir::Font {
+                style: alyx_core::plan::RpTextStyle {
+                    font: alyx_core::ir::Font {
                         family: "mono".to_string(),
                     },
                     size: 12.0,
-                    color: alyx_ir::Color {
+                    color: alyx_core::ir::Color {
                         r: 0.0,
                         g: 0.0,
                         b: 0.0,
                         a: 1.0,
                     },
                 },
-                element: alyx_plan::RenderingElement {
-                    node_id: alyx_ir::NodeId(1),
-                    element_id: alyx_ir::ElementId(2),
+                element: alyx_core::plan::RenderingElement {
+                    node_id: alyx_core::ir::NodeId(1),
+                    element_id: alyx_core::ir::ElementId(2),
                 },
             })],
-            accessibility: alyx_plan::AccessibilityPlan {
-                entries: vec![alyx_plan::AccessibilityPlanEntry {
-                    node_id: alyx_ir::NodeId(1),
-                    element_id: alyx_ir::ElementId(2),
-                    metadata: alyx_ir::AccessibilityMetadata::new()
-                        .role(alyx_ir::Role::Button)
+            accessibility: alyx_core::plan::AccessibilityPlan {
+                entries: vec![alyx_core::plan::AccessibilityPlanEntry {
+                    node_id: alyx_core::ir::NodeId(1),
+                    element_id: alyx_core::ir::ElementId(2),
+                    metadata: alyx_core::ir::AccessibilityMetadata::new()
+                        .role(alyx_core::ir::Role::Button)
                         .label("Run"),
-                    rect: alyx_ir::Rect {
+                    rect: alyx_core::ir::Rect {
                         x: 0.0,
                         y: 0.0,
                         width: 10.0,
@@ -736,6 +835,61 @@ mod tests {
         assert!(script.contains("addEventListener(\"click\""));
         assert!(script.contains("/__alyx_event"));
         assert!(script.contains("eventTargetIds"));
+        assert!(script.contains("dataset.eventNodeId"));
         assert!(script.contains("document.activeElement"));
+    }
+
+    #[test]
+    fn rendering_plan_with_events_marks_dom_with_hit_area_ids() {
+        let plan = RenderingPlan {
+            nodes: vec![RpNode::Text(alyx_core::plan::RpText {
+                x: 4.0,
+                y: 4.0,
+                width: 20.0,
+                height: 12.0,
+                content: "click".to_string(),
+                style: alyx_core::plan::RpTextStyle {
+                    font: alyx_core::ir::Font {
+                        family: "mono".to_string(),
+                    },
+                    size: 12.0,
+                    color: alyx_core::ir::Color {
+                        r: 0.0,
+                        g: 0.0,
+                        b: 0.0,
+                        a: 1.0,
+                    },
+                },
+                element: alyx_core::plan::RenderingElement {
+                    node_id: alyx_core::ir::NodeId(2),
+                    element_id: alyx_core::ir::ElementId(20),
+                },
+            })],
+            accessibility: alyx_core::plan::AccessibilityPlan { entries: vec![] },
+        };
+        let event_plan = EventPlan {
+            hit_areas: vec![alyx_core::plan::ResolvedHitArea {
+                rect: alyx_core::ir::Rect {
+                    x: 0.0,
+                    y: 0.0,
+                    width: 40.0,
+                    height: 30.0,
+                },
+                handler_id: alyx_core::plan::HandlerId(0),
+                event_type: EventType::Click,
+                node_id: alyx_core::ir::NodeId(1),
+                element_id: alyx_core::ir::ElementId(10),
+                z_index: 0,
+            }],
+            focus_order: vec![],
+            navigation: alyx_core::plan::NavigationPlan::empty(),
+        };
+
+        let html = rendering_plan_to_css_canvas_with_events(&plan, &event_plan);
+
+        assert!(html.contains("data-node-id=\"2\""));
+        assert!(html.contains("data-element-id=\"20\""));
+        assert!(html.contains("data-event-node-id=\"1\""));
+        assert!(html.contains("data-event-element-id=\"10\""));
     }
 }

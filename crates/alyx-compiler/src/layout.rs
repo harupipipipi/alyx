@@ -1,5 +1,5 @@
-use alyx_ir::{Container, ElementId, FlexDirection, Layout, NodeId, Size};
-use alyx_plan::RpNode;
+use alyx_core::ir::{Container, ElementId, FlexDirection, Layout, NodeId, Size};
+use alyx_core::plan::RpNode;
 
 use crate::compile::compile_to_rp;
 use crate::context::CompileContext;
@@ -63,12 +63,12 @@ where
     };
 
     match (layout.direction, layout.justify) {
-        (FlexDirection::Row, alyx_ir::Justify::Start) => {}
-        (FlexDirection::Row, alyx_ir::Justify::Center) => cursor_x += justify_offset / 2.0,
-        (FlexDirection::Row, alyx_ir::Justify::End) => cursor_x += justify_offset,
-        (FlexDirection::Column, alyx_ir::Justify::Start) => {}
-        (FlexDirection::Column, alyx_ir::Justify::Center) => cursor_y += justify_offset / 2.0,
-        (FlexDirection::Column, alyx_ir::Justify::End) => cursor_y += justify_offset,
+        (FlexDirection::Row, alyx_core::ir::Justify::Start) => {}
+        (FlexDirection::Row, alyx_core::ir::Justify::Center) => cursor_x += justify_offset / 2.0,
+        (FlexDirection::Row, alyx_core::ir::Justify::End) => cursor_x += justify_offset,
+        (FlexDirection::Column, alyx_core::ir::Justify::Start) => {}
+        (FlexDirection::Column, alyx_core::ir::Justify::Center) => cursor_y += justify_offset / 2.0,
+        (FlexDirection::Column, alyx_core::ir::Justify::End) => cursor_y += justify_offset,
     }
 
     for (index, child) in container.children.iter().enumerate() {
@@ -94,7 +94,7 @@ where
     context.add_accessibility_entry(
         node_id,
         element_id,
-        alyx_ir::Rect {
+        alyx_core::ir::Rect {
             x,
             y,
             width: if layout.direction == FlexDirection::Row {
@@ -108,7 +108,7 @@ where
                 total_child_height + layout.padding.top + layout.padding.bottom + justify_offset
             },
         },
-        alyx_ir::AccessibilityMetadata::new(),
+        alyx_core::ir::AccessibilityMetadata::new(),
     );
 
     children

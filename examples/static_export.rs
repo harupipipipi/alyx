@@ -1,11 +1,12 @@
 use std::path::PathBuf;
 
+use alyx_compiler::compile;
 use alyx_core::ir::Justify;
 use alyx_core::ir::{Align, FlexDirection, FlexLayout, Layout, Padding, Size};
-use alyx_core::{host::HostOptions, host::build_web, host::serve_http, widgets::*};
+use alyx_host::{HostOptions, build_web, serve_http};
+use alyx_widgets::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use alyx_core::compiler::compile;
     let ui = app_ui();
     let output = compile(
         &ui,

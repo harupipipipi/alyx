@@ -6,10 +6,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-alyx-plan = { path = "../alyx-plan" }
-alyx-ir = { path = "../alyx-ir" }
+alyx-core = { path = "../alyx-core" }
 alyx-runtime = { path = "../alyx-runtime" }
-alyx-executor = { path = "../alyx-executor" }
 
 [dev-dependencies]
 alyx-widgets = { path = "../alyx-widgets" }

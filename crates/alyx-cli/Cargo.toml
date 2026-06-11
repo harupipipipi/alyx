@@ -6,7 +6,11 @@ repository.workspace = true
 version.workspace = true
 
 [dependencies]
+alyx-compiler = { path = "../alyx-compiler" }
 alyx-core = { path = "../alyx-core" }
+alyx-host = { path = "../alyx-host" }
+alyx-runtime = { path = "../alyx-runtime" }
+alyx-widgets = { path = "../alyx-widgets" }
 
 [[bin]]
 name = "alyx"

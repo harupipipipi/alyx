@@ -6,5 +6,4 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-alyx-ir = { path = "../alyx-ir" }
-alyx-plan = { path = "../alyx-plan" }
+alyx-core = { path = "../alyx-core" }

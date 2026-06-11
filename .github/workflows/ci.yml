@@ -21,9 +21,9 @@ jobs:
           - cargo run --package alyx-cli -- --help
           - cargo run --package alyx-cli -- build-web dist
           - cargo doc --workspace --no-deps --all-features
-          - cargo check --package alyx-native --example native --features winit-backend --no-run
-          - cargo check --package alyx-native --example native_pixels --features pixels-backend --no-run
-          - cargo check --package alyx-native --example native_wgpu --features wgpu-backend --no-run
+          - cargo build --package alyx-native --example native --features winit-backend
+          - cargo build --package alyx-native --example native_pixels --features pixels-backend
+          - cargo build --package alyx-native --example native_wgpu --features wgpu-backend
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust toolchain

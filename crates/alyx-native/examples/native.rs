@@ -1,7 +1,7 @@
 #[cfg(feature = "winit-backend")]
-use alyx_executor::MemoryRenderer;
+use alyx_core::executor::MemoryRenderer;
 #[cfg(feature = "winit-backend")]
-use alyx_ir::Size;
+use alyx_core::ir::Size;
 #[cfg(feature = "winit-backend")]
 use alyx_native::{WinitEventLoop, pump_native_events};
 #[cfg(feature = "winit-backend")]
@@ -42,7 +42,7 @@ impl App for NativeDemoApp {
         }
     }
 
-    fn view(&self, state: &Self::State) -> alyx_ir::IrNode<Self::Message> {
+    fn view(&self, state: &Self::State) -> alyx_core::ir::IrNode<Self::Message> {
         Widget::Container(
             ContainerWidget::column(vec![
                 Widget::Text(TextWidget::new(format!("native ticks: {state}")).size(220.0, 24.0)),

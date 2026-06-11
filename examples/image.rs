@@ -1,7 +1,9 @@
-use alyx_core::ir::{Align, FlexDirection, FlexLayout, ImageSource, Justify, Layout, Padding};
-use alyx_core::runtime::HeadlessRuntime;
-use alyx_core::{ir::Size, runtime::App, widgets::*};
-use alyx_executor::MemoryRenderer;
+use alyx_core::executor::MemoryRenderer;
+use alyx_core::ir::{
+    Align, FlexDirection, FlexLayout, ImageSource, Justify, Layout, Padding, Size,
+};
+use alyx_runtime::{App, HeadlessRuntime};
+use alyx_widgets::*;
 
 #[derive(Clone)]
 enum Msg {
@@ -32,9 +34,9 @@ impl App for ImageDemo {
         &self,
         _state: &mut Self::State,
         message: Self::Message,
-    ) -> Vec<alyx_core::runtime::Command<Self::Message>> {
+    ) -> Vec<alyx_runtime::Command<Self::Message>> {
         match message {
-            Msg::Reset => vec![alyx_core::runtime::Command::None],
+            Msg::Reset => vec![alyx_runtime::Command::None],
         }
     }
 

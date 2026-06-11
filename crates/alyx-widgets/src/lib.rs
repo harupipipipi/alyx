@@ -1,4 +1,4 @@
-use alyx_ir::{
+use alyx_core::ir::{
     AccessibilityMetadata, Align, Color, Container, FlexDirection, FlexLayout, Font, HitArea,
     Image, ImageSource, ImageStyle, IrNode, Justify, Layout, Padding, Pane, Rect, Role, Size, Text,
     TextStyle,
@@ -292,7 +292,7 @@ impl<Msg: Clone> ButtonWidget<Msg> {
                     gap: 0.0,
                     padding: Padding::default(),
                     align: Align::Center,
-                    justify: alyx_ir::Justify::Center,
+                    justify: alyx_core::ir::Justify::Center,
                 }),
                 self.label.to_node(),
                 self.on_click.clone(),
@@ -396,7 +396,7 @@ impl<Msg: Clone> ContainerWidget<Msg> {
                 gap: 0.0,
                 padding: Padding::default(),
                 align: Align::Start,
-                justify: alyx_ir::Justify::Start,
+                justify: alyx_core::ir::Justify::Start,
             }),
         }
     }
@@ -409,7 +409,7 @@ impl<Msg: Clone> ContainerWidget<Msg> {
                 gap: 0.0,
                 padding: Padding::default(),
                 align: Align::Start,
-                justify: alyx_ir::Justify::Start,
+                justify: alyx_core::ir::Justify::Start,
             }),
         }
     }

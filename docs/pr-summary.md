@@ -1,66 +1,45 @@
-# PR Summary (single PR pass toward Alyx full concept)
+# PR Summary (PR #4 remediation baseline)
 
 ## Summary
 
-This PR implements a single-pass baseline of the Alyx stack described in `docs/alyx-overview.md`, covering:
+This branch keeps PR #4 as a baseline/scaffold implementation rather than a completed platform. It resolves the merge conflicts, restores a thin `alyx-core`, and fixes the event/security/CI issues found in review.
 
-- IR (`alyx-ir`)
-- Plan (`alyx-plan`)
-- Compiler (`alyx-compiler`)
-- Runtime (`alyx-runtime`)
-- Executor (`alyx-executor`)
-- Widgets (`alyx-widgets`)
-- Web/static path (`alyx-web`, `alyx-host`, `alyx-cli`)
-- Native adapter boundary (`alyx-native`)
-- Public re-export surface (`alyx-core`)
+## Key Fixes
 
-The review pass now also includes a minimal-compatibility hardening layer:
+- `alyx-core` now only re-exports `ir`, `plan`, and `executor`.
+- Duplicate root `alyx-ir`, `alyx-plan`, and `alyx-executor` crates were removed in favor of the nested layout from `main`.
+- Runtime-backed web export now annotates DOM with hit-area event IDs, so child text/image clicks can resolve to the correct handler.
+- `alyx-host` no longer falls back to coordinate keyup dispatch when explicit IDs are present but unresolved.
+- Static preview serving rejects path traversal before joining request paths to `output_dir`.
+- CI native example checks use `cargo build` instead of invalid `cargo check --no-run`.
+- Full-stack integration tests moved out of `alyx-core` to keep core dependencies thin.
 
-- safer keyboard-targeted dispatch semantics for explicit IDs;
-- compatibility-preserving re-export shims in `alyx-core::executor`;
-- stricter docs quality updates for architecture and completion artifacts.
+## Current Scope
 
-## Why this PR exists
+- IR, plan, compiler, executor, widgets, runtime, web, host, native adapter, and CLI crates are present.
+- Web and native layers are scaffold/baseline surfaces.
+- Static bundle generation writes the expected contract files, but `app.wasm` remains a placeholder until a real wasm app build pipeline exists.
 
-The repository previously lacked a coherent end-to-end baseline across IR → compile → plan → runtime → executor with host and platform bridge points. This PR consolidates those pieces and documents them in one review pass.
+## Verification
 
-## Architecture overview
+Local verification run in this branch:
 
-- `alyx-ir`: renderer-independent UI description, identity, and accessibility metadata.
-- `alyx-plan`: rendering/event/accessibility/navigation contracts.
-- `alyx-compiler`: IR to rendering/event compilation and hit-area extraction.
-- `alyx-runtime`: `App` + `HeadlessRuntime` for state and command-driven updates.
-- `alyx-executor`: rendering/event execution traits and helper renderers.
-- `alyx-widgets`: ergonomic UI API converting into IR.
-- `alyx-web` / `alyx-host` / `alyx-cli`: static export, browser event bridge, and preview workflow.
-- `alyx-native`: native adapter boundary and event pump examples.
+- `cargo test --workspace`
+- `cargo test --workspace --all-features`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+- `cargo fmt --all`
+- `cargo fmt --all -- --check`
+- `cargo build --workspace --all-features`
+- `cargo doc --workspace --no-deps --all-features`
+- `cargo build --workspace --target wasm32-unknown-unknown`
+- CLI help/build-web/serve HTTP smoke
+- Native example builds; `native_pixels` and `native_wgpu` used `CARGO_PROFILE_DEV_DEBUG=0` locally because the checkout disk was nearly full.
 
-## What changed by crate
+Hosted GitHub CI evidence still needs to come from a pushed branch/check run.
 
-- `alyx-ir`: `identity`/`semantics` modules added, including IDs and accessibility metadata.
-- `alyx-plan`: expanded plan types including accessibility and navigation hints.
-- `alyx-compiler`: stable identifier flow in compilation and disabled/handler emission policy.
-- `alyx-runtime`: event helpers for pointer/keyboard/focus/submit/hover and command queue flow.
-- `alyx-executor`: runtime renderer contract split and test/memory renderer implementations.
-- `alyx-web`: browser bridge encoding/decoding and event emission script generation.
-- `alyx-host`: static generation and runtime-aware serve path.
-- `alyx-native`: adapter traits (`NativeRenderer`, `NativeEventLoop`) and shared event state abstraction.
-- `alyx-cli`: help/build-web/serve commands over host runtime.
-- `alyx-core`: prelude/re-export updates and compatibility traits.
-- `docs/*` and examples: expanded docs, implementation notes, and runnable examples.
+## Follow-Up
 
-## Test and verification status
-
-- This review phase does not claim fresh local green runs; all command-level validation status should be taken from CI.
-- CI includes fmt/clippy/build/test/doc/wasm/example/smoke flows in `.github/workflows/ci.yml`.
-
-## Known limitations
-
-- Browser interactive behavior is currently validated via local event bridge and HTTP smoke coverage (not full browser automation matrix).
-- Native renderer completeness remains a scaffold for future optimization, with adapters and demos now in place.
-
-## Follow-up
-
-- Expand browser automation coverage (e.g., deterministic keyboard/focus interaction assertions).
-- Add dedicated compatibility tests around native focus-to-keyboard routing.
-- Continue tightening CI reliability (e.g., explicit health polling around serve smoke startup if needed).
+- Add real browser automation for click/focus/key event behavior.
+- Replace placeholder `app.wasm` with an actual wasm build artifact.
+- Expand native renderers beyond adapter/demo coverage.

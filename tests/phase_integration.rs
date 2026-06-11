@@ -1,21 +1,19 @@
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use alyx_compiler::compile;
 use alyx_core::{
-    compiler::compile,
-    host::build_web,
+    executor::MemoryRenderer,
     ir::*,
-    runtime::App,
-    web::{export_static_html, supports_aria},
-    widgets::{
-        ButtonWidget, CheckboxWidget, ContainerWidget, IntoIr, LinkWidget, TextInputWidget,
-        TextWidget, Widget,
-    },
+    plan::{CompilerOutput, EventType, NavigationAction, ResolvedHitArea},
 };
-
-use alyx_executor::MemoryRenderer;
-use alyx_plan::{CompilerOutput, EventType, NavigationAction, ResolvedHitArea};
-use alyx_runtime::HeadlessRuntime as Runtime;
+use alyx_host::build_web;
+use alyx_runtime::{App, HeadlessRuntime as Runtime};
+use alyx_web::{export_static_html, supports_aria};
+use alyx_widgets::{
+    ButtonWidget, CheckboxWidget, ContainerWidget, IntoIr, LinkWidget, TextInputWidget, TextWidget,
+    Widget,
+};
 
 #[derive(Clone)]
 struct DemoState {
@@ -57,12 +55,12 @@ fn demo_view(state: &DemoState) -> IrNode<DemoMsg> {
             ),
             Widget::Link(LinkWidget::new("docs", "/docs", Some(DemoMsg::Navigate))),
         ],
-        layout: alyx_ir::Layout::Flex(alyx_ir::FlexLayout {
-            direction: alyx_ir::FlexDirection::Column,
+        layout: alyx_core::ir::Layout::Flex(alyx_core::ir::FlexLayout {
+            direction: alyx_core::ir::FlexDirection::Column,
             gap: 8.0,
-            padding: alyx_ir::Padding::default(),
-            align: alyx_ir::Align::Start,
-            justify: alyx_ir::Justify::Start,
+            padding: alyx_core::ir::Padding::default(),
+            align: alyx_core::ir::Align::Start,
+            justify: alyx_core::ir::Justify::Start,
         }),
     })
     .into_ir()

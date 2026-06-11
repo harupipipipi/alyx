@@ -41,38 +41,39 @@ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 name = "alyx-cli"
 version = "0.1.0"
 dependencies = [
+ "alyx-compiler",
  "alyx-core",
+ "alyx-host",
+ "alyx-runtime",
+ "alyx-widgets",
 ]
 
 [[package]]
 name = "alyx-compiler"
 version = "0.1.0"
 dependencies = [
- "alyx-ir",
- "alyx-plan",
+ "alyx-core",
 ]
 
 [[package]]
 name = "alyx-core"
 version = "0.1.0"
 dependencies = [
- "alyx-compiler",
  "alyx-executor",
- "alyx-host",
  "alyx-ir",
- "alyx-native",
  "alyx-plan",
- "alyx-runtime",
- "alyx-web",
- "alyx-widgets",
 ]
 
 [[package]]
 name = "alyx-examples"
 version = "0.1.0"
 dependencies = [
+ "alyx-compiler",
  "alyx-core",
- "alyx-executor",
+ "alyx-host",
+ "alyx-runtime",
+ "alyx-web",
+ "alyx-widgets",
 ]
 
 [[package]]
@@ -86,8 +87,7 @@ dependencies = [
 name = "alyx-host"
 version = "0.1.0"
 dependencies = [
- "alyx-executor",
- "alyx-plan",
+ "alyx-core",
  "alyx-runtime",
  "alyx-web",
 ]
@@ -100,9 +100,7 @@ version = "0.1.0"
 name = "alyx-native"
 version = "0.1.0"
 dependencies = [
- "alyx-executor",
- "alyx-ir",
- "alyx-plan",
+ "alyx-core",
  "alyx-runtime",
  "alyx-widgets",
  "pixels",
@@ -123,17 +121,14 @@ name = "alyx-runtime"
 version = "0.1.0"
 dependencies = [
  "alyx-compiler",
- "alyx-executor",
- "alyx-ir",
- "alyx-plan",
+ "alyx-core",
 ]
 
 [[package]]
 name = "alyx-web"
 version = "0.1.0"
 dependencies = [
- "alyx-ir",
- "alyx-plan",
+ "alyx-core",
  "serde_json",
 ]
 
@@ -141,7 +136,7 @@ dependencies = [
 name = "alyx-widgets"
 version = "0.1.0"
 dependencies = [
- "alyx-ir",
+ "alyx-core",
 ]
 
 [[package]]

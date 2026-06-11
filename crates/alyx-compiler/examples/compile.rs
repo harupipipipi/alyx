@@ -1,5 +1,5 @@
 use alyx_compiler::compile;
-use alyx_ir::{
+use alyx_core::ir::{
     Align, Color, FlexLayout, Font, HitArea, IrNode, Justify, Layout, Padding, Size, Text,
     TextStyle,
 };
@@ -12,7 +12,7 @@ pub enum Message {
 fn main() {
     let node: IrNode<Message> = IrNode::HitArea(HitArea::new(
         Layout::Flex(FlexLayout {
-            direction: alyx_ir::FlexDirection::Column,
+            direction: alyx_core::ir::FlexDirection::Column,
             gap: 0.0,
             padding: Padding {
                 left: 8.0,

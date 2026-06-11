@@ -1,43 +1,34 @@
-# Completion Checklist (single PR scope)
+# Completion Checklist (PR #4)
 
-This checklist maps the requested phases to implemented artifacts.
+## Completed In This Remediation
 
-## Implemented in this PR
+- [x] Workspace conflicts resolved against current `main`.
+- [x] `alyx-core` kept thin (`ir`, `plan`, `executor` only).
+- [x] Widget/compiler/runtime baseline compiles and is covered by tests.
+- [x] Web DOM event IDs align with `EventPlan` hit-area IDs.
+- [x] Host keyup explicit-ID dispatch no longer falls back by coordinates.
+- [x] Static server path traversal is rejected.
+- [x] CI native example commands avoid `cargo check --no-run`.
+- [x] Integration test moved to root `tests/phase_integration.rs`.
+- [x] Local baseline and CI-like verification passed where disk allowed.
 
-- [x] Workspace and crate expansion for full stack layers.
-- [x] `alyx-ir` identity/accessibility additions.
-- [x] `alyx-widgets` API with `IntoIr` conversion.
-- [x] Compiler emitting `RenderingPlan` / `EventPlan` / `HandlerTable` with stable IDs.
-- [x] `alyx-runtime` `App` / `HeadlessRuntime` update loop.
-- [x] `alyx-executor` contracts (`RenderingPlanExecutor`, `EventPlanExecutor`) and helper renderers.
-- [x] Web helper exports / host static build and preview host pipeline.
-- [x] Runtime-integrated preview path (`serve_http_with_runtime`) for local event bridge.
-- [x] Native adapter traits and event loop demo scaffolding.
-- [x] Native examples for `native`, `native_pixels`, and `native_wgpu` features.
-- [x] Extended examples (`hello`, `counter`, `layout`, `web counter`, `nested layout`, `form`, `focus`, `image`, `static_export`).
-- [x] `alyx-core` top-level re-export surface update.
-- [x] Implementation docs and PR summary updates.
-- [x] Integration test coverage in `crates/alyx-core/tests/phase_integration.rs`.
-- [x] CI workflow definition and local CLI smoke pipeline.
-- [x] Event bridge coverage for pointer/keyboard/focus/submit/scroll/navigation paths.
-- [x] Keyboard activation fallback to click when explicit keydown handler is absent.
-- [x] Accessibility metadata export and ARIA attribute emission.
+## Baseline Only
 
-## Acceptance evidence
+- [ ] Browser automation matrix for real DOM interactions.
+- [ ] Production native renderer implementation.
+- [ ] Real wasm application bundle output.
+- [ ] GitHub-hosted CI/check-run evidence after pushing this branch.
 
-- CI job definitions in `.github/workflows/ci.yml`.
-- Core implementation evidence in:
-  - `crates/alyx-core/src/lib.rs`
-  - `crates/alyx-runtime/src/lib.rs`
-  - `crates/alyx-host/src/lib.rs`
-  - `crates/alyx-web/src/lib.rs`
-  - `crates/alyx-native/src/lib.rs`
-  - `crates/alyx-executor/src/lib.rs`
-  - `crates/alyx-compiler/src/compile.rs`
-  - `crates/alyx-widgets/src/lib.rs`
-  - `crates/alyx-core/tests/phase_integration.rs`
-- Docs and examples in `docs/*` and `examples/*`.
+## Local Evidence
 
-## Current status
-
-- Full command-level green status is intentionally sourced from CI runs, not local manual claims in this review pass.
+- `cargo test --workspace`
+- `cargo test --workspace --all-features`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+- `cargo fmt --all`
+- `cargo fmt --all -- --check`
+- `cargo build --workspace --all-features`
+- `cargo doc --workspace --no-deps --all-features`
+- `cargo build --workspace --target wasm32-unknown-unknown`
+- CLI help/build-web/serve HTTP smoke
+- Native examples built locally; `native_pixels` and `native_wgpu` were run with `CARGO_PROFILE_DEV_DEBUG=0` due local disk pressure.

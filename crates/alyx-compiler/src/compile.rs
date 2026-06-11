@@ -1,5 +1,5 @@
-use alyx_ir::{AccessibilityMetadata, ElementId, IrNode, NodeId, Rect, Size};
-use alyx_plan::{
+use alyx_core::ir::{AccessibilityMetadata, ElementId, IrNode, NodeId, Rect, Size};
+use alyx_core::plan::{
     AccessibilityPlan, CompilerOutput, EventType, RenderingElement, RenderingPlan, ResolvedHitArea,
     RpImage, RpNode, RpText, RpTextStyle,
 };
@@ -71,7 +71,7 @@ where
                     width: text.size.width,
                     height: text.size.height,
                 },
-                AccessibilityMetadata::new().role(alyx_ir::Role::Text),
+                AccessibilityMetadata::new().role(alyx_core::ir::Role::Text),
             );
         }
         IrNode::Image(image) => {
@@ -96,7 +96,7 @@ where
                     width: image.style.size.width,
                     height: image.style.size.height,
                 },
-                AccessibilityMetadata::new().role(alyx_ir::Role::Image),
+                AccessibilityMetadata::new().role(alyx_core::ir::Role::Image),
             );
         }
         IrNode::HitArea(hit_area) => {
@@ -237,7 +237,7 @@ where
                     .ep
                     .navigation
                     .actions
-                    .push(alyx_plan::NavigationAction::NavigateTo(navigate_to));
+                    .push(alyx_core::plan::NavigationAction::NavigateTo(navigate_to));
             }
 
             let (child_x, child_y) = hit_area.child_origin(x, y);

@@ -1,6 +1,6 @@
-use alyx_plan::EventType;
-use alyx_plan::RenderingPlan;
-use alyx_plan::RpNode;
+use alyx_core::plan::EventType;
+use alyx_core::plan::RenderingPlan;
+use alyx_core::plan::RpNode;
 #[cfg(feature = "winit-backend")]
 use std::io;
 #[cfg(feature = "winit-backend")]
@@ -96,7 +96,7 @@ impl NativeEventState {
     where
         A: alyx_runtime::App,
         A::Message: Send,
-        R: alyx_executor::RenderingPlanExecutor,
+        R: alyx_core::executor::RenderingPlanExecutor,
     {
         match event {
             NativeEvent::PointerDown { x, y } => {
@@ -365,7 +365,7 @@ pub fn pump_native_events<A, R>(
 where
     A: alyx_runtime::App,
     A::Message: Send,
-    R: alyx_executor::RenderingPlanExecutor,
+    R: alyx_core::executor::RenderingPlanExecutor,
 {
     let mut event_state = NativeEventState::default();
     let mut last_result = None;
@@ -384,12 +384,12 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alyx_executor::MemoryRenderer;
-    use alyx_ir::{
+    use alyx_core::executor::MemoryRenderer;
+    use alyx_core::ir::{
         Align, Color, Container, FlexDirection, FlexLayout, Font, HitArea, IrNode, Justify, Layout,
         Padding, Size, Text, TextStyle,
     };
-    use alyx_plan::EventType;
+    use alyx_core::plan::EventType;
     use alyx_runtime::{App, Command, HeadlessRuntime};
     use std::collections::VecDeque;
 

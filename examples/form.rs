@@ -1,7 +1,7 @@
-use alyx_core::ir::{Align, FlexDirection, FlexLayout, Justify, Layout, Padding};
-use alyx_core::runtime::HeadlessRuntime;
-use alyx_core::{ir::Size, runtime::App, widgets::TextInputWidget, widgets::*};
-use alyx_executor::MemoryRenderer;
+use alyx_core::executor::MemoryRenderer;
+use alyx_core::ir::{Align, FlexDirection, FlexLayout, Justify, Layout, Padding, Size};
+use alyx_runtime::{App, HeadlessRuntime};
+use alyx_widgets::{TextInputWidget, *};
 
 #[derive(Clone)]
 enum Msg {
@@ -36,17 +36,17 @@ impl App for FormApp {
         &self,
         state: &mut Self::State,
         message: Self::Message,
-    ) -> Vec<alyx_core::runtime::Command<Self::Message>> {
+    ) -> Vec<alyx_runtime::Command<Self::Message>> {
         match message {
             Msg::ToggleTerms => {
                 *state = !*state;
-                vec![alyx_core::runtime::Command::None]
+                vec![alyx_runtime::Command::None]
             }
             Msg::ChangeName => {
-                vec![alyx_core::runtime::Command::None]
+                vec![alyx_runtime::Command::None]
             }
             Msg::Submit => {
-                vec![alyx_core::runtime::Command::None]
+                vec![alyx_runtime::Command::None]
             }
         }
     }

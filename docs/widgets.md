@@ -1,6 +1,6 @@
 # Widgets
 
-`alyx-widgets` currently provides ergonomic Rust constructors that compile into `alyx_ir::IrNode`.
+`alyx-widgets` currently provides ergonomic Rust constructors that compile into `alyx_core::ir::IrNode`.
 
 ## Supported widgets
 

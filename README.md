@@ -12,12 +12,12 @@ Alyx is a Rust-first, cross-platform UI concept composed of:
 - `alyx-web`: web export and browser event helpers
 - `alyx-host`: local preview / static dist helpers
 - `alyx-native`: native adapter abstraction layer
-- `alyx-core`: public re-exports
+- `alyx-core`: thin facade for IR, plan, and executor types
 - `alyx-cli`: package for host build/serve smoke flow (binary: `alyx`)
 
 ## What is included in this repository
 
-This repository now contains a one-PR implementation pass that adds:
+This repository now contains a baseline implementation pass that adds:
 
 1. Extended IR model (node IDs, element IDs, accessibility metadata)
 2. Widget-level API and conversion into IR
@@ -42,8 +42,9 @@ This repository now contains a one-PR implementation pass that adds:
 ## Quick start
 
 ```rust
-use alyx_core::{ir::*, runtime::App, widgets::*, runtime::HeadlessRuntime};
-use alyx_executor::MemoryRenderer;
+use alyx_core::{executor::MemoryRenderer, ir::*};
+use alyx_runtime::{App, Command, HeadlessRuntime};
+use alyx_widgets::*;
 
 #[derive(Clone)]
 enum Msg {
@@ -60,11 +61,11 @@ impl App for DemoApp {
         0
     }
 
-    fn update(&self, state: &mut Self::State, message: Self::Message) -> Vec<alyx_core::runtime::Command<Self::Message>> {
+    fn update(&self, state: &mut Self::State, message: Self::Message) -> Vec<Command<Self::Message>> {
         match message {
             Msg::Increment => {
                 *state += 1;
-                vec![alyx_core::runtime::Command::None]
+                vec![Command::None]
             }
         }
     }
@@ -78,17 +79,17 @@ impl App for DemoApp {
                     on_click: Some(Msg::Increment),
                 }),
             ],
-            layout: alyx_ir::Layout::Flex(alyx_ir::FlexLayout {
-                direction: alyx_ir::FlexDirection::Column,
+            layout: Layout::Flex(FlexLayout {
+                direction: FlexDirection::Column,
                 gap: 8.0,
-                padding: alyx_ir::Padding {
+                padding: Padding {
                     left: 12.0,
                     top: 12.0,
                     right: 12.0,
                     bottom: 12.0,
                 },
-                align: alyx_ir::Align::Start,
-                justify: alyx_ir::Justify::Start,
+                align: Align::Start,
+                justify: Justify::Start,
             }),
         })
         .into_ir()
@@ -96,7 +97,7 @@ impl App for DemoApp {
 }
 
 fn main() {
-    let mut runtime = HeadlessRuntime::new(DemoApp, alyx_ir::Size { width: 320.0, height: 120.0 });
+    let mut runtime = HeadlessRuntime::new(DemoApp, Size { width: 320.0, height: 120.0 });
     let mut renderer = MemoryRenderer::default();
     runtime.step(&mut renderer);
 }
@@ -124,36 +125,38 @@ fn main() {
 
 ## Notes
 
-This implementation is a single-PR full-stack pass toward the pasted-text plan and includes most core layers.
-Focus is on completing the architecture, API, web host path, and adapter boundaries in one PR.
+This implementation is a baseline/scaffold pass. The core pipeline, host bridge, and adapter boundaries are present, but browser automation, native renderer completeness, and real wasm app output remain follow-up work.
 
 ## Verification commands
 
-The acceptance commands used in this PR scope are:
+Useful local verification commands:
 
 - `cargo fmt --all -- --check`
-- `cargo clippy --workspace --all-targets --all-features`
-- `cargo test --workspace --all-features`
-- `cargo build --workspace --all-features`
+- `cargo clippy --workspace --all-targets -- -D warnings`
+- `cargo test --workspace`
+- `cargo build --workspace`
 - `cargo doc --workspace --no-deps --all-features`
 - `rustup target add wasm32-unknown-unknown`
 - `cargo build --target wasm32-unknown-unknown --workspace`
 - `cargo run --package alyx-cli -- --help`
 - `cargo run --package alyx-cli --bin alyx -- --help`
 - `cargo run --package alyx-cli -- build-web dist`
-- `cargo check --package alyx-native --example native --features winit-backend`
-- `cargo check --package alyx-native --example native_pixels --features pixels-backend`
-- `cargo check --package alyx-native --example native_wgpu --features wgpu-backend`
+- `cargo build --package alyx-native --example native --features winit-backend`
+- `cargo build --package alyx-native --example native_pixels --features pixels-backend`
+- `cargo build --package alyx-native --example native_wgpu --features wgpu-backend`
 
 ### Verification status
 
-- CI is the source of authoritative verification for the full matrix.
-- In this environment we have not re-executed the full command suite during this review-only fix pass.
+- Local baseline verification has been run for workspace tests, all-features tests, clippy, fmt check, workspace build, docs, wasm build, CLI smoke, and native example builds.
+- `native_pixels` and `native_wgpu` were built locally with `CARGO_PROFILE_DEV_DEBUG=0` because this checkout was near its disk limit.
+- Hosted CI/check-run evidence depends on the branch being pushed and GitHub Actions running.
 
 ## Current deferred items
 
 - Browser deployment hardening (non-local preview deployment workflows) remains a follow-up.
 - Expanded browser-side interactive smoke coverage beyond static HTTP checks remains a follow-up.
+- `app.wasm` is currently a placeholder contract file, not a real application wasm artifact.
+- Native renderers are adapter/demo coverage, not production-complete renderer implementations.
 - Additional hosted CI matrix reporting consistency is a follow-up.
 
 ### Native demo
@@ -165,9 +168,26 @@ The acceptance commands used in this PR scope are:
 - Run the native wgpu renderer example:
   - `cargo run --package alyx-native --example native_wgpu --features wgpu-backend`
 
-`Alyx` is now in a "single-PR comprehensive baseline" state, with follow-up blockers tracked separately in operational notes.
+`Alyx` is now in a PR #4 baseline state, with incomplete platform work tracked explicitly.
+
+Rust workspace for Alyx core crates.
+
+The workspace now lives at the repository root, and the Rust crates are grouped under `crates/`:
+
+- `crates/alyx-core`
+  - `crates/alyx-core/alyx-ir`
+  - `crates/alyx-core/alyx-plan`
+  - `crates/alyx-core/alyx-executor`
+- `crates/alyx-compiler`
+- `crates/alyx-widgets`
+- `crates/alyx-runtime`
+- `crates/alyx-web`
+- `crates/alyx-host`
+- `crates/alyx-native`
+- `crates/alyx-cli`
+
+For project details, see [docs/alyx-overview.md](docs/alyx-overview.md).
 
 ## License
 
 MIT OR Apache-2.0
-

@@ -1,14 +1,11 @@
 use std::env;
 use std::path::PathBuf;
 
-use alyx_core::{
-    compiler::compile,
-    executor::MemoryRenderer,
-    host::{HostOptions, build_web, serve_http_with_runtime},
-    ir::Size,
-    runtime::{App, Command as RuntimeCommand},
-    widgets::{ButtonWidget, ContainerWidget, IntoIr, TextWidget, Widget},
-};
+use alyx_compiler::compile;
+use alyx_core::{executor::MemoryRenderer, ir::Size};
+use alyx_host::{HostOptions, build_web, serve_http_with_runtime};
+use alyx_runtime::{App, Command as RuntimeCommand, HeadlessRuntime};
+use alyx_widgets::{ButtonWidget, ContainerWidget, IntoIr, TextWidget, Widget};
 
 type CliResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -117,7 +114,7 @@ fn run_serve(options: HostOptions) -> CliResult<()> {
 
 struct CliDemoApp;
 
-type HostRuntime = alyx_core::runtime::HeadlessRuntime<CliDemoApp>;
+type HostRuntime = HeadlessRuntime<CliDemoApp>;
 
 impl App for CliDemoApp {
     type Message = ();

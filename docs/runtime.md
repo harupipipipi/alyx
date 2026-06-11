@@ -14,4 +14,4 @@ The runtime glues state and plans:
 - state and app instances
 - simple frame metrics (`ViewMetrics`)
 
-This is intentionally minimal and acts as the single place for `compile -> execute` orchestration in this first implementation pass.
+This is intentionally minimal and acts as the single place for `compile -> execute` orchestration in this baseline pass.

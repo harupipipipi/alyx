@@ -1,12 +1,14 @@
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
-use alyx_executor::RenderingPlanExecutor;
-use alyx_plan::RenderingPlan;
+use alyx_core::executor::RenderingPlanExecutor;
+use alyx_core::plan::{EventPlan, EventType, RenderingPlan};
 use alyx_runtime::{App, Command, HeadlessRuntime};
-use alyx_web::{browser_event_to_runtime, export_static_html_with_endpoint, parse_browser_event};
+use alyx_web::{
+    browser_event_to_runtime, export_static_html_with_events_and_endpoint, parse_browser_event,
+};
 
 const ALYX_MANIFEST_NAME: &str = "manifest.json";
 const ALYX_CANONICAL_MANIFEST_NAME: &str = "alyx-manifest.json";
@@ -86,7 +88,7 @@ where
     let plan = runtime
         .compile_frame()
         .ok_or(io::Error::other("runtime failed to compile"))?;
-    build_static_dist_with_bridge(&plan.rp, output_dir)?;
+    build_static_dist_with_bridge(&plan.rp, &plan.ep, output_dir)?;
     let addr = format!("{}:{}", options.address, options.port);
     let listener = TcpListener::bind(&addr)?;
 
@@ -112,7 +114,9 @@ fn serve_one_static(mut stream: TcpStream, output_dir: &Path) -> io::Result<()> 
         return Ok(());
     }
     let requested = parse_request_path(&request).unwrap_or_else(|| DEFAULT_INDEX.to_string());
-    let file = output_dir.join(requested.trim_start_matches('/'));
+    let Some(file) = safe_output_path(output_dir, &requested) else {
+        return write_http_status(&mut stream, 404, b"not found");
+    };
     let (content, found) = read_or_404(&file)?;
     let media = content_type_for(&file);
     write_http_response(&mut stream, &content, media, found)
@@ -143,13 +147,13 @@ where
         {
             let runtime_event = browser_event_to_runtime(&event);
             let command = match runtime_event.event_type {
-                alyx_plan::EventType::Click => {
+                EventType::Click => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_pointer_event_with_ids(
                             runtime_event.x,
                             runtime_event.y,
-                            alyx_plan::EventType::Click,
+                            EventType::Click,
                             Some(node),
                             Some(element),
                             renderer,
@@ -158,13 +162,13 @@ where
                         runtime.dispatch_click(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::PointerDown => {
+                EventType::PointerDown => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_pointer_event_with_ids(
                             runtime_event.x,
                             runtime_event.y,
-                            alyx_plan::EventType::PointerDown,
+                            EventType::PointerDown,
                             Some(node),
                             Some(element),
                             renderer,
@@ -173,13 +177,13 @@ where
                         runtime.dispatch_pointer_down(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::PointerUp => {
+                EventType::PointerUp => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_pointer_event_with_ids(
                             runtime_event.x,
                             runtime_event.y,
-                            alyx_plan::EventType::PointerUp,
+                            EventType::PointerUp,
                             Some(node),
                             Some(element),
                             renderer,
@@ -188,13 +192,13 @@ where
                         runtime.dispatch_pointer_up(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::PointerMove => {
+                EventType::PointerMove => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_pointer_event_with_ids(
                             runtime_event.x,
                             runtime_event.y,
-                            alyx_plan::EventType::PointerMove,
+                            EventType::PointerMove,
                             Some(node),
                             Some(element),
                             renderer,
@@ -203,7 +207,7 @@ where
                         runtime.dispatch_pointer_move(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::KeyDown => {
+                EventType::KeyDown => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_keydown_by_ids_with_key(
@@ -221,19 +225,15 @@ where
                         )
                     }
                 }
-                alyx_plan::EventType::KeyUp => {
+                EventType::KeyUp => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
-                        runtime
-                            .dispatch_keyup_by_ids(node, element, renderer)
-                            .or_else(|| {
-                                runtime.dispatch_keyup(runtime_event.x, runtime_event.y, renderer)
-                            })
+                        runtime.dispatch_keyup_by_ids(node, element, renderer)
                     } else {
                         runtime.dispatch_keyup(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::Focus => {
+                EventType::Focus => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_focus_by_ids(node, element, renderer)
@@ -241,7 +241,7 @@ where
                         runtime.dispatch_focus(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::Blur => {
+                EventType::Blur => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_blur_by_ids(node, element, renderer)
@@ -249,10 +249,10 @@ where
                         runtime.dispatch_blur(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::Scroll => {
+                EventType::Scroll => {
                     runtime.dispatch_scroll(runtime_event.x, runtime_event.y, renderer)
                 }
-                alyx_plan::EventType::Submit => {
+                EventType::Submit => {
                     if let (Some(node), Some(element)) = (runtime_event.node, runtime_event.element)
                     {
                         runtime.dispatch_submit_by_ids(node, element, renderer)
@@ -260,13 +260,13 @@ where
                         runtime.dispatch_submit(runtime_event.x, runtime_event.y, renderer)
                     }
                 }
-                alyx_plan::EventType::Hover => {
+                EventType::Hover => {
                     runtime.dispatch_hover(runtime_event.x, runtime_event.y, renderer)
                 }
-                alyx_plan::EventType::NavigateBack => {
+                EventType::NavigateBack => {
                     return write_http_status(stream, 200, b"ok");
                 }
-                alyx_plan::EventType::NavigateForward => {
+                EventType::NavigateForward => {
                     return write_http_status(stream, 200, b"ok");
                 }
             };
@@ -279,7 +279,9 @@ where
         return write_http_status(stream, 400, b"invalid event");
     }
 
-    let file = output_dir.join(path.trim_start_matches('/'));
+    let Some(file) = safe_output_path(output_dir, &path) else {
+        return write_http_status(stream, 404, b"not found");
+    };
     let (content, found) = read_or_404(&file)?;
     let media = content_type_for(&file);
     write_http_response(stream, &content, media, found)
@@ -343,12 +345,17 @@ fn write_manifest(output_dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn build_static_dist_with_bridge(plan: &RenderingPlan, output_dir: &Path) -> io::Result<PathBuf> {
+fn build_static_dist_with_bridge(
+    plan: &RenderingPlan,
+    event_plan: &EventPlan,
+    output_dir: &Path,
+) -> io::Result<PathBuf> {
     let index = output_dir.join(DEFAULT_INDEX);
     if let Some(parent) = index.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    let html = export_static_html_with_endpoint(plan, "Alyx", "/__alyx_event");
+    let html =
+        export_static_html_with_events_and_endpoint(plan, event_plan, "Alyx", "/__alyx_event");
     let mut file = std::fs::File::create(&index)?;
     file.write_all(html.as_bytes())?;
     write_default_loader_script(output_dir)?;
@@ -462,6 +469,25 @@ fn parse_request_path(raw: &str) -> Option<String> {
     })
 }
 
+fn safe_output_path(output_dir: &Path, request_path: &str) -> Option<PathBuf> {
+    let relative = request_path.trim_start_matches('/');
+    let relative = if relative.is_empty() {
+        DEFAULT_INDEX
+    } else {
+        relative
+    };
+
+    let mut path = output_dir.to_path_buf();
+    for component in Path::new(relative).components() {
+        match component {
+            Component::Normal(part) => path.push(part),
+            Component::CurDir => {}
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => return None,
+        }
+    }
+    Some(path)
+}
+
 fn read_or_404(path: &Path) -> io::Result<(Vec<u8>, bool)> {
     if path.is_file() {
         return std::fs::read(path).map(|bytes| (bytes, true));
@@ -513,6 +539,22 @@ mod tests {
     }
 
     #[test]
+    fn safe_output_path_rejects_parent_segments() {
+        let root = Path::new("/tmp/alyx-dist");
+
+        assert_eq!(
+            safe_output_path(root, "/index.html"),
+            Some(root.join("index.html"))
+        );
+        assert_eq!(
+            safe_output_path(root, "/assets/./app.js"),
+            Some(root.join("assets").join("app.js"))
+        );
+        assert!(safe_output_path(root, "/../Cargo.toml").is_none());
+        assert!(safe_output_path(root, "/assets/../../Cargo.toml").is_none());
+    }
+
+    #[test]
     fn content_type_for_file_ext() {
         assert_eq!(
             content_type_for(Path::new("foo.html")),
@@ -540,9 +582,9 @@ mod tests {
         let output_dir = std::env::temp_dir().join(format!("alyx-host-static-{now}"));
 
         let output = crate::build_static_dist(
-            &alyx_plan::RenderingPlan {
+            &alyx_core::plan::RenderingPlan {
                 nodes: vec![],
-                accessibility: alyx_plan::AccessibilityPlan { entries: vec![] },
+                accessibility: alyx_core::plan::AccessibilityPlan { entries: vec![] },
             },
             &output_dir,
         )

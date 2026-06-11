@@ -6,6 +6,5 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-alyx-plan = { path = "../alyx-plan" }
-alyx-ir = { path = "../alyx-ir" }
+alyx-core = { path = "../alyx-core" }
 serde_json = "1.0"

@@ -1,6 +1,6 @@
 # Alyx Overview
 
-This repository implements the first complete pass of the "Alyx full concept" as a single workspace:
+This repository contains a first baseline pass of the Alyx UI stack as a single workspace:
 
 - Core IR and rendering plan pipeline
 - Widget API
@@ -23,5 +23,5 @@ This repository implements the first complete pass of the "Alyx full concept" as
 - `alyx-runtime`: App lifecycle (`initial_state`, `view`, `update`).
 - `alyx-executor`: render/event-plan contracts.
 - `alyx-widgets`: ergonomic Rust API with conversion to IR.
-- `alyx-web`, `alyx-host`, `alyx-native`: platform-facing extensions.
-- `alyx-core`: unified exports and developer entrypoint.
+- `alyx-web`, `alyx-host`, `alyx-native`: platform-facing baseline extensions.
+- `alyx-core`: thin exports for IR, plan, and executor only.

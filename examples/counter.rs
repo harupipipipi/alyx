@@ -1,7 +1,7 @@
-use alyx_core::ir::{Align, FlexDirection, FlexLayout, Justify, Layout, Padding};
-use alyx_core::runtime::{App, HeadlessRuntime};
-use alyx_core::{ir::Size, widgets::*};
-use alyx_executor::MemoryRenderer;
+use alyx_core::executor::MemoryRenderer;
+use alyx_core::ir::{Align, FlexDirection, FlexLayout, Justify, Layout, Padding, Size};
+use alyx_runtime::{App, HeadlessRuntime};
+use alyx_widgets::*;
 
 #[derive(Clone)]
 enum Msg {
@@ -35,15 +35,15 @@ impl App for DemoApp {
         &self,
         state: &mut Self::State,
         message: Self::Message,
-    ) -> Vec<alyx_core::runtime::Command<Self::Message>> {
+    ) -> Vec<alyx_runtime::Command<Self::Message>> {
         match message {
             Msg::Increment => {
                 *state += 1;
-                vec![alyx_core::runtime::Command::None]
+                vec![alyx_runtime::Command::None]
             }
             Msg::Reset => {
                 *state = 0;
-                vec![alyx_core::runtime::Command::None]
+                vec![alyx_runtime::Command::None]
             }
         }
     }

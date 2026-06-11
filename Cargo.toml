@@ -7,12 +7,12 @@ version.workspace = true
 
 [workspace]
 members = [
-    "crates/alyx-compiler", 
+    "crates/alyx-compiler",
     "crates/alyx-core",
-    "crates/alyx-ir",
-    "crates/alyx-plan",
+    "crates/alyx-core/alyx-ir",
+    "crates/alyx-core/alyx-plan",
+    "crates/alyx-core/alyx-executor",
     "crates/alyx-widgets",
-    "crates/alyx-executor",
     "crates/alyx-runtime",
     "crates/alyx-web",
     "crates/alyx-host",
@@ -28,5 +28,9 @@ repository = "https://github.com/naoshinn/alyx-core"
 version = "0.1.0"
 
 [dependencies]
+alyx-compiler = { path = "crates/alyx-compiler" }
 alyx-core = { path = "crates/alyx-core" }
-alyx-executor = { path = "crates/alyx-executor" }
+alyx-host = { path = "crates/alyx-host" }
+alyx-runtime = { path = "crates/alyx-runtime" }
+alyx-web = { path = "crates/alyx-web" }
+alyx-widgets = { path = "crates/alyx-widgets" }

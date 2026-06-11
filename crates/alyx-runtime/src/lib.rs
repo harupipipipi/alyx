@@ -1,7 +1,7 @@
 use alyx_compiler::compile;
-use alyx_executor::RenderingPlanExecutor;
-use alyx_ir::Size;
-use alyx_plan::{CompilerOutput, EventType, ResolvedHitArea};
+use alyx_core::executor::RenderingPlanExecutor;
+use alyx_core::ir::Size;
+use alyx_core::plan::{CompilerOutput, EventType, ResolvedHitArea};
 use std::collections::VecDeque;
 
 pub trait App {
@@ -14,7 +14,7 @@ pub trait App {
         state: &mut Self::State,
         message: Self::Message,
     ) -> Vec<Command<Self::Message>>;
-    fn view(&self, state: &Self::State) -> alyx_ir::IrNode<Self::Message>;
+    fn view(&self, state: &Self::State) -> alyx_core::ir::IrNode<Self::Message>;
 }
 
 #[derive(Debug, Default)]
@@ -580,8 +580,8 @@ fn is_activation_key(key: Option<&str>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alyx_executor::MemoryRenderer;
-    use alyx_ir::{
+    use alyx_core::executor::MemoryRenderer;
+    use alyx_core::ir::{
         Align, Color, Container, FlexDirection, FlexLayout, Font, HitArea, IrNode, Justify, Layout,
         Padding, Size, Text, TextStyle,
     };

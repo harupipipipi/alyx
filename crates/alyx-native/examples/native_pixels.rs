@@ -1,11 +1,11 @@
 #[cfg(feature = "pixels-backend")]
-use alyx_executor::RenderingPlanExecutor;
+use alyx_core::executor::RenderingPlanExecutor;
 #[cfg(feature = "pixels-backend")]
-use alyx_ir::Size;
+use alyx_core::ir::Size;
+#[cfg(feature = "pixels-backend")]
+use alyx_core::plan::{RenderingPlan, RpNode};
 #[cfg(feature = "pixels-backend")]
 use alyx_native::{NativeEvent, NativeEventState, NativeSceneExport};
-#[cfg(feature = "pixels-backend")]
-use alyx_plan::{RenderingPlan, RpNode};
 #[cfg(feature = "pixels-backend")]
 use alyx_runtime::{App, Command, HeadlessRuntime};
 #[cfg(feature = "pixels-backend")]
@@ -59,7 +59,7 @@ impl App for NativePixelsApp {
         }
     }
 
-    fn view(&self, state: &Self::State) -> alyx_ir::IrNode<Self::Message> {
+    fn view(&self, state: &Self::State) -> alyx_core::ir::IrNode<Self::Message> {
         Widget::Container(
             ContainerWidget::column(vec![
                 Widget::Text(TextWidget::new(format!("native pixels: {state}")).size(220.0, 24.0)),

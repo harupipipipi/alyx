@@ -1,164 +1,61 @@
 # Alyx PR #4 Remediation Plan
 
 ## Rules
-- Only mark `[x]` after implementation is complete and verified.
-- Keep unfinished items as `[ ]` and include why they remain.
-- Preserve backward compatibility and avoid introducing new crates or deps unless necessary.
-- Keep changes additive and minimal; avoid broad redesigns.
 
-## Tasks
+- Mark `[x]` only when code and verification have actually landed in this branch.
+- Keep scaffold/baseline work separate from production-complete claims.
+- Keep `alyx-core` thin: IR, plan, and executor facade only.
 
-### 1. Capture baseline PR diff and supporting files
-- Status: [x]
-- Files:
-  - `Cargo.toml`
-  - `README.md`
-  - `docs/alyx-overview.md`
-  - `.github/workflows/ci.yml`
-  - `crates/**/*`
-  - `examples/**/*`
-  - `crates/**/tests/**/*`
-- Completion criteria:
-  - PR branch (`pr4-head`) and base (`origin/main`) diff reviewed for added/removed files.
-  - All new/changed crates, examples, docs, CI, and tests have been enumerated before code edits.
-- Verification:
-  - `git diff --stat origin/main..pr4-head`
-  - `git diff --name-status origin/main..pr4-head`
-  - Manual read-through of `README.md`, `docs/alyx-overview.md`, `.github/workflows/ci.yml`, all `Cargo.toml`, crates, examples, and tests.
+## Completed
 
-### 2. Confirm compatibility impact before modifying behavior
-- Status: [x]
-- Files:
-  - `Cargo.toml`
-  - `crates/**/*.rs` (diff scope)
-  - `crates/alyx-core/src/lib.rs`
-  - `crates/alyx-host/src/lib.rs`
-  - `crates/alyx-web/src/lib.rs`
-  - `crates/alyx-widgets/src/lib.rs`
-- Completion criteria:
-  - New symbols are additive and do not remove existing public APIs.
-  - CLI behavior remains backward-compatible with previous invocation forms used in PR #4.
-  - No new crate dependencies beyond the PR scope are introduced.
-- Verification:
-  - `git diff origin/main..pr4-head --stat`
-  - `git diff origin/main..pr4-head -- crates/alyx-core/src/lib.rs crates/alyx-cli/src/main.rs`
-
-### 3. Fix broken generated HTML in web export
-- Status: [x]
-- Files:
-  - `crates/alyx-web/src/lib.rs`
-- Completion criteria:
-  - `export_static_html_with_endpoint` emits valid nested script tags (no stray closing tag).
-- Verification:
-  - `git diff origin/main..pr4-head -- crates/alyx-web/src/lib.rs`
-  - Visual inspection of the generated markup in `export_static_html_with_endpoint` output.
-
-### 4. Ensure static dist shape includes required Alyx contract files
-- Status: [x]
-- Files:
-  - `crates/alyx-host/src/lib.rs`
-  - `crates/alyx-core/tests/phase_integration.rs`
-  - `crates/alyx-core/tests` helper test set
-- Completion criteria:
-  - `build_static_dist`/`build_static_dist_with_bridge` write `index.html`, `manifest.json`, `alyx-manifest.json`, `app.wasm`, `alyx-loader.js`.
-  - `alyx-manifest.json` includes `entry` and `renderer` fields.
-- Verification:
-  - `git diff origin/main..pr4-head -- crates/alyx-host/src/lib.rs`
-  - `git diff origin/main..pr4-head -- crates/alyx-core/tests/phase_integration.rs`
-  - Host integration assertions for generated artifact presence.
-
-### 5. Add compact runtime bootstrap helper without heavy abstraction
-- Status: [x]
-- Files:
-  - `crates/alyx-core/src/lib.rs`
-- Completion criteria:
-  - Minimal `run` helper added in `alyx-core`.
-  - Helper is re-exported via `prelude`.
-  - API remains additive; no trait/event semantics changed.
-- Verification:
-  - `git diff origin/main..pr4-head -- crates/alyx-core/src/lib.rs`
-  - `git show HEAD:crates/alyx-core/src/lib.rs`
-
-### 6. Document required deployment bundle shape for web hosting
-- Status: [x]
-- Files:
-  - `docs/web-hosting.md`
-  - `README.md`
-  - `docs/getting-started.md`
-- Completion criteria:
-  - Hosting docs explicitly list `index.html`, `manifest.json`, `alyx-manifest.json`, `app.wasm`, and `alyx-loader.js`.
-  - `getting-started` includes note on ergonomic API entry points and `run` helper.
-- Verification:
-  - `rg -n "app\.wasm|alyx-loader\.js|alyx-manifest\.json" docs/web-hosting.md README.md docs/getting-started.md`
-
-### 7. Keep `plan.md` status accurate at each step
-- Status: [x]
-- Files:
-  - `plan.md`
-- Completion criteria:
-  - Every completed task marked `[x]` has explicit completion evidence.
-  - Any delayed task remains `[ ]` with reason (if any).
-- Verification:
-  - Manual review of this file before final PR summary.
-
-### 8. PR4 residual scope tracking
-- Status: [x]
-- Files:
-  - `docs/pr-summary.md`
-- Completion criteria:
-  - Remaining major roadmap items are documented in PR body and follow-up notes.
-- Verification:
-  - Manual review of `docs/pr-summary.md` before closing PR #4 scope.
-  - Confirm follow-up items include:
-    - Browser automation coverage expansion
-    - Native renderer completeness roadmap
-    - CI smoke reliability hardening
-
-### 9. Fix host runtime key-up dispatch routing
-- Status: [x]
-- Files:
-  - `crates/alyx-host/src/lib.rs`
-- Completion criteria:
-  - `serve_one_runtime` now routes `EventType::KeyUp` with valid `(node, element)` IDs through `dispatch_keyup_by_ids`.
-  - The coordinate fallback to `dispatch_keyup` remains for ID-less keyboard events.
-- Verification:
-  - Manual code review of the `EventType::KeyUp` branch in `crates/alyx-host/src/lib.rs` in this fix commit.
-
-### 10. Local verification command confirmation
-- Status: [x]
-- Files:
-  - `N/A (environment checks)`
-- Completion criteria:
-  - `cargo fmt --all -- --check`
-  - `cargo clippy --workspace --all-targets --all-features`
+- [x] Resolve PR #4 merge conflicts against current `main`.
+  - Kept the nested `crates/alyx-core/alyx-ir`, `alyx-plan`, and `alyx-executor` layout from `main`.
+  - Removed duplicate root `alyx-ir` / `alyx-plan` / `alyx-executor` workspace members.
+- [x] Remove heavyweight unconditional dependencies from `alyx-core`.
+  - `alyx-core` now depends only on its local `alyx-ir`, `alyx-plan`, and `alyx-executor` crates.
+  - `alyx-host`, `alyx-web`, `alyx-native`, `alyx-runtime`, `alyx-widgets`, and `alyx-compiler` depend outward from core instead.
+- [x] Align browser DOM event IDs with `EventPlan` hit-area IDs.
+  - Runtime-backed HTML export now receives both `RenderingPlan` and `EventPlan`.
+  - Rendered DOM nodes keep their render IDs and also get `data-event-node-id` / `data-event-element-id` when covered by a hit area.
+  - The browser event bridge prefers event IDs when dispatching.
+- [x] Remove the `KeyUp` explicit-ID fallback contradiction in `alyx-host`.
+  - If a keyup event supplies explicit IDs, unresolved IDs no longer fall back to coordinate dispatch.
+  - ID-less keyup events still use coordinate dispatch.
+- [x] Block path traversal in the static preview server.
+  - Request paths are normalized component-by-component.
+  - Parent/root/prefix components are rejected before joining with `output_dir`.
+- [x] Fix CI commands that used `cargo check --no-run`.
+  - Native example checks now use `cargo build --package alyx-native --example ... --features ...`.
+- [x] Move full-stack integration coverage out of `alyx-core`.
+  - The integration test now lives at `tests/phase_integration.rs`.
+  - `alyx-core/examples` are core-only IR examples.
+- [x] Add targeted regression tests.
+  - Web DOM hit-area ID emission.
+  - Runtime unknown-ID keyboard dispatch behavior.
+  - Host path traversal rejection.
+- [x] Run local baseline verification.
+  - `cargo test --workspace`
   - `cargo test --workspace --all-features`
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+  - `cargo fmt --all`
+  - `cargo fmt --all -- --check`
   - `cargo build --workspace --all-features`
-- Verification:
-  - Execute the above commands locally and confirm pass.
-  - Additional required commands run in this pass:
-    - `cargo doc --workspace --no-deps --all-features`
-    - `rustup target add wasm32-unknown-unknown`
-    - `cargo build --workspace --target wasm32-unknown-unknown`
-    - `cargo run --package alyx-cli --bin alyx -- help`
-    - `cargo run --package alyx-cli --bin alyx -- build-web dist`
-    - `cargo check --package alyx-native --example native --features winit-backend`
-    - `cargo check --package alyx-native --example native_pixels --features pixels-backend`
-    - `cargo check --package alyx-native --example native_wgpu --features wgpu-backend`
-  - `cargo test --workspace --all-features` requires `CARGO_BUILD_JOBS=1` in this environment to avoid a transient example artifact lock race.
-  - All command batches completed successfully; two Cargo warnings remain (see task 11).
+  - `cargo doc --workspace --no-deps --all-features`
+  - `cargo build --workspace --target wasm32-unknown-unknown`
+  - CLI help/build-web/serve HTTP smoke
+  - Native example builds:
+    - `native` with `winit-backend`
+    - `native_pixels` with `pixels-backend` using `CARGO_PROFILE_DEV_DEBUG=0` locally due disk pressure
+    - `native_wgpu` with `wgpu-backend` using `CARGO_PROFILE_DEV_DEBUG=0` locally due disk pressure
 
-### 11. Resolve workspace artifact/build warnings before PR merge (optional hardening)
-- Status: [x]
-- Files:
-  - `crates/alyx-cli/Cargo.toml`
-  - `crates/alyx-core/examples/`
-- Completion criteria:
-  - Remove duplicate binary target name warning:
-    - Keep one `alyx` binary target only; duplicate source mapping to a second bin should be avoided.
-    - ✅ Done in `crates/alyx-cli/Cargo.toml`: removed the redundant `alyx-cli` bin alias.
-  - Remove example output filename collisions between `alyx-core` and `alyx-examples` in the same workspace target directory.
-    - ✅ Done: removed overlapping examples from `crates/alyx-core/examples/` (counter, form, hello, image, layout, static_export, web_counter), keeping root examples as the runnable tutorial surface.
-  - CI should keep passing with warnings as either resolved or justified.
-- Verification:
-  - `cargo test --workspace --all-features` runs warning-free for duplicate target output paths.
-  - Confirm `cargo run --example counter` still resolves from root package examples.
+## Still Baseline / Not Complete
+
+- [ ] Full browser automation coverage.
+  - Current coverage checks event bridge generation and runtime dispatch, but does not yet run a real browser click/focus matrix.
+- [ ] Native renderer completeness.
+  - Native crates expose adapters and examples; they are not production renderer implementations.
+- [ ] Real wasm application artifact.
+  - `app.wasm` in the static bundle is still a placeholder contract file, not an application wasm build output.
+- [ ] Hosted CI evidence on GitHub.
+  - Local cargo verification exists in this branch; GitHub check-run/status evidence still depends on the PR branch being pushed and CI running.

@@ -1,5 +1,5 @@
 use alyx_core::ir::{Align, FlexDirection, FlexLayout, Justify, Layout, Padding};
-use alyx_core::widgets::*;
+use alyx_widgets::*;
 
 fn main() {
     let layout: Widget<()> = Widget::Container(ContainerWidget {

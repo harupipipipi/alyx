@@ -14,13 +14,15 @@
 
 ## Deploying a static dist
 
-`build-web` writes a deployable static bundle to the destination directory:
+`build-web` writes a local-preview static bundle to the destination directory:
 
 - `index.html`
 - `manifest.json`
 - `alyx-manifest.json` (contains `entry` and `renderer` metadata)
 - `app.wasm`
 - `alyx-loader.js`
+
+`app.wasm` is currently a placeholder contract file. A real application wasm build pipeline is still follow-up work.
 
 Deployment output must include:
 

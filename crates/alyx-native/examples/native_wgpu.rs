@@ -1,5 +1,5 @@
 #[cfg(feature = "wgpu-backend")]
-use alyx_ir::Size;
+use alyx_core::ir::Size;
 #[cfg(feature = "wgpu-backend")]
 use alyx_native::{NativeEvent, NativeEventState, NativeSceneExport};
 #[cfg(feature = "wgpu-backend")]
@@ -55,7 +55,7 @@ impl App for NativeWgpuApp {
         }
     }
 
-    fn view(&self, state: &Self::State) -> alyx_ir::IrNode<Self::Message> {
+    fn view(&self, state: &Self::State) -> alyx_core::ir::IrNode<Self::Message> {
         Widget::Container(
             ContainerWidget::column(vec![
                 Widget::Text(TextWidget::new(format!("native wgpu: {state}")).size(220.0, 24.0)),
@@ -201,8 +201,8 @@ impl<'a> NativeWgpuRenderer<'a> {
 }
 
 #[cfg(feature = "wgpu-backend")]
-impl<'a> alyx_executor::RenderingPlanExecutor for NativeWgpuRenderer<'a> {
-    fn execute(&mut self, plan: &alyx_plan::RenderingPlan) {
+impl<'a> alyx_core::executor::RenderingPlanExecutor for NativeWgpuRenderer<'a> {
+    fn execute(&mut self, plan: &alyx_core::plan::RenderingPlan) {
         let scene = NativeSceneExport::from_plan(plan);
         let nodes = scene.total_nodes as f64;
         let phase = (nodes / 8.0) % 1.0;

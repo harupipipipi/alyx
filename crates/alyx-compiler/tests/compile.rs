@@ -1,9 +1,9 @@
 use alyx_compiler::compile;
-use alyx_ir::{
+use alyx_core::ir::{
     Align, Color, Container, FlexDirection, FlexLayout, Font, HitArea, Image, ImageSource,
     ImageStyle, IrNode, Justify, Layout, Padding, Rect, Size, Text, TextStyle,
 };
-use alyx_plan::{EventType, NavigationAction, RpNode, RpText};
+use alyx_core::plan::{EventType, NavigationAction, RpNode, RpText};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -372,7 +372,7 @@ fn compiles_accessibility_plan_entries_for_hit_areas() {
 
     assert!(output.rp.accessibility.entries.len() >= 3);
     assert!(output.rp.accessibility.entries.iter().any(|entry| {
-        entry.metadata == alyx_ir::AccessibilityMetadata::new()
+        entry.metadata == alyx_core::ir::AccessibilityMetadata::new()
             && entry.rect
                 == Rect {
                     x: 0.0,

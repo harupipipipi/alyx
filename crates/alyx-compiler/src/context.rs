@@ -1,5 +1,5 @@
-use alyx_ir::{AccessibilityMetadata, ElementId, NodeId, Rect};
-use alyx_plan::{AccessibilityPlanEntry, EventPlan, HandlerTable, ResolvedHitTarget};
+use alyx_core::ir::{AccessibilityMetadata, ElementId, NodeId, Rect};
+use alyx_core::plan::{AccessibilityPlanEntry, EventPlan, HandlerTable, ResolvedHitTarget};
 
 pub(crate) struct CompileContext<Msg> {
     pub ep: EventPlan,

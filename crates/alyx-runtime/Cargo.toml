@@ -7,7 +7,4 @@ repository.workspace = true
 
 [dependencies]
 alyx-compiler = { path = "../alyx-compiler" }
-alyx-executor = { path = "../alyx-executor" }
-alyx-ir = { path = "../alyx-ir" }
-alyx-plan = { path = "../alyx-plan" }
-
+alyx-core = { path = "../alyx-core" }
