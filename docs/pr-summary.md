@@ -13,6 +13,7 @@ This branch keeps PR #4 as a baseline/scaffold implementation rather than a comp
 - Static preview serving rejects path traversal before joining request paths to `output_dir`.
 - CI native example checks use `cargo build` instead of invalid `cargo check --no-run`.
 - Full-stack integration tests moved out of `alyx-core` to keep core dependencies thin.
+- Added a runtime-backed HTTP event regression that reads generated DOM event IDs and posts them to `__alyx_event`, covering the browser click path that previously lost handlers.
 
 ## Current Scope
 
@@ -34,12 +35,13 @@ Local verification run in this branch:
 - `cargo doc --workspace --no-deps --all-features`
 - `cargo build --workspace --target wasm32-unknown-unknown`
 - CLI help/build-web/serve HTTP smoke
+- Host runtime HTTP event dispatch test for child text clicks using generated DOM event IDs
 - Native example builds; `native_pixels` and `native_wgpu` used `CARGO_PROFILE_DEV_DEBUG=0` locally because the checkout disk was nearly full.
 
 Hosted GitHub CI evidence still needs to come from a pushed branch/check run.
 
 ## Follow-Up
 
-- Add real browser automation for click/focus/key event behavior.
+- Add real browser automation for click/focus/key behavior beyond the current HTTP event-path regression.
 - Replace placeholder `app.wasm` with an actual wasm build artifact.
 - Expand native renderers beyond adapter/demo coverage.

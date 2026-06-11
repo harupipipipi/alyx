@@ -14,6 +14,7 @@ Date: 2026-06-11
   - `alyx-native`
   - `alyx-cli`
 - Runtime-backed web export uses `EventPlan` hit-area IDs when annotating DOM nodes for browser events.
+- Host tests include an HTTP `__alyx_event` regression that uses generated DOM event IDs from child text and verifies runtime state dispatch.
 - Static preview serving rejects parent/root/prefix path components before reading files from `output_dir`.
 
 ## What This PR Should Claim
@@ -42,10 +43,11 @@ Date: 2026-06-11
 - `cargo doc --workspace --no-deps --all-features`
 - `cargo build --workspace --target wasm32-unknown-unknown`
 - CLI help/build-web/serve HTTP smoke
+- Host runtime HTTP event dispatch test for child text clicks using generated DOM event IDs
 - Native example builds; `native_pixels` and `native_wgpu` required `CARGO_PROFILE_DEV_DEBUG=0` in this low-disk local checkout.
 
 ## Follow-Up Work
 
-- Add Playwright or browser-equivalent tests for actual DOM click/focus/key dispatch.
+- Add Playwright or browser-driven tests for actual DOM click/focus/key dispatch.
 - Replace placeholder `app.wasm` with a real wasm build pipeline.
 - Promote native examples into real renderer implementations when backend requirements are clear.

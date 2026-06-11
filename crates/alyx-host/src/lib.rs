@@ -524,6 +524,8 @@ fn content_type_for(path: &Path) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::net::{Shutdown, TcpListener, TcpStream};
+    use std::thread;
 
     #[test]
     fn parse_request_line_extracts_path() {
@@ -602,5 +604,130 @@ mod tests {
         assert!(manifest.contains("\"renderer\":\"canvas\""));
 
         let _ = fs::remove_dir_all(output_dir);
+    }
+
+    #[test]
+    fn runtime_http_event_uses_dom_event_ids_for_child_text_clicks() {
+        use std::fs;
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        #[derive(Clone)]
+        enum Msg {
+            Click,
+        }
+
+        struct BrowserClickApp;
+
+        impl alyx_runtime::App for BrowserClickApp {
+            type Message = Msg;
+            type State = u32;
+
+            fn initial_state(&self) -> Self::State {
+                0
+            }
+
+            fn update(
+                &self,
+                state: &mut Self::State,
+                message: Self::Message,
+            ) -> Vec<alyx_runtime::Command<Self::Message>> {
+                match message {
+                    Msg::Click => {
+                        *state += 1;
+                        vec![alyx_runtime::Command::None]
+                    }
+                }
+            }
+
+            fn view(&self, _state: &Self::State) -> alyx_core::ir::IrNode<Self::Message> {
+                alyx_core::ir::IrNode::HitArea(alyx_core::ir::HitArea::new(
+                    alyx_core::ir::Layout::Flex(alyx_core::ir::FlexLayout::row()),
+                    alyx_core::ir::IrNode::Text(alyx_core::ir::Text {
+                        content: "click me".to_string(),
+                        style: alyx_core::ir::TextStyle {
+                            font: alyx_core::ir::Font {
+                                family: "system-ui".to_string(),
+                            },
+                            size: 14.0,
+                            color: alyx_core::ir::Color {
+                                r: 0.0,
+                                g: 0.0,
+                                b: 0.0,
+                                a: 1.0,
+                            },
+                        },
+                        size: alyx_core::ir::Size {
+                            width: 80.0,
+                            height: 24.0,
+                        },
+                    }),
+                    Some(Msg::Click),
+                    None,
+                ))
+            }
+        }
+
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("time")
+            .as_nanos();
+        let output_dir = std::env::temp_dir().join(format!("alyx-host-browser-event-{now}"));
+        let mut runtime = alyx_runtime::HeadlessRuntime::new(
+            BrowserClickApp,
+            alyx_core::ir::Size {
+                width: 160.0,
+                height: 80.0,
+            },
+        );
+        let mut renderer = alyx_core::executor::MemoryRenderer::default();
+        let output = runtime.compile_frame().expect("compiled frame");
+
+        let index =
+            build_static_dist_with_bridge(&output.rp, &output.ep, &output_dir).expect("dist");
+        let html = fs::read_to_string(index).expect("html");
+        let render_node = extract_attr_u64(&html, "data-node-id");
+        let render_element = extract_attr_u64(&html, "data-element-id");
+        let event_node = extract_attr_u64(&html, "data-event-node-id");
+        let event_element = extract_attr_u64(&html, "data-event-element-id");
+
+        assert_ne!(render_node, event_node);
+        assert_ne!(render_element, event_element);
+
+        let payload = format!(
+            r#"{{"type":"click","x":8,"y":8,"node":{event_node},"element":{event_element}}}"#
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").expect("listener");
+        let addr = listener.local_addr().expect("addr");
+        let client = thread::spawn(move || {
+            let mut stream = TcpStream::connect(addr).expect("connect");
+            let request = format!(
+                "POST /__alyx_event HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                payload.len(),
+                payload
+            );
+            stream.write_all(request.as_bytes()).expect("write request");
+            stream.shutdown(Shutdown::Write).expect("shutdown write");
+            let mut response = String::new();
+            stream.read_to_string(&mut response).expect("read response");
+            response
+        });
+        let (mut stream, _) = listener.accept().expect("accept");
+
+        serve_one_runtime(&mut stream, &output_dir, &mut runtime, &mut renderer)
+            .expect("runtime event served");
+        drop(stream);
+        let response = client.join().expect("client response");
+
+        assert!(response.contains("200 OK"));
+        assert_eq!(runtime.state(), Some(&1));
+
+        let _ = fs::remove_dir_all(output_dir);
+    }
+
+    fn extract_attr_u64(html: &str, attr: &str) -> u64 {
+        let marker = format!(r#"{attr}=""#);
+        let start = html.find(&marker).expect("attr exists") + marker.len();
+        let end = html[start..].find('"').expect("attr end") + start;
+        html[start..end].parse().expect("numeric attr")
     }
 }

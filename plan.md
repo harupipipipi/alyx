@@ -31,6 +31,7 @@
   - `alyx-core/examples` are core-only IR examples.
 - [x] Add targeted regression tests.
   - Web DOM hit-area ID emission.
+  - Runtime-backed HTTP `__alyx_event` click dispatch using generated DOM event IDs.
   - Runtime unknown-ID keyboard dispatch behavior.
   - Host path traversal rejection.
 - [x] Run local baseline verification.
@@ -52,7 +53,7 @@
 ## Still Baseline / Not Complete
 
 - [ ] Full browser automation coverage.
-  - Current coverage checks event bridge generation and runtime dispatch, but does not yet run a real browser click/focus matrix.
+  - Current coverage includes generated DOM IDs plus HTTP event dispatch through `serve_one_runtime`, but does not yet run a real browser click/focus matrix.
 - [ ] Native renderer completeness.
   - Native crates expose adapters and examples; they are not production renderer implementations.
 - [ ] Real wasm application artifact.

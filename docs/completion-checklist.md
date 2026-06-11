@@ -6,6 +6,7 @@
 - [x] `alyx-core` kept thin (`ir`, `plan`, `executor` only).
 - [x] Widget/compiler/runtime baseline compiles and is covered by tests.
 - [x] Web DOM event IDs align with `EventPlan` hit-area IDs.
+- [x] Runtime-backed HTTP event dispatch uses generated DOM event IDs for child text clicks.
 - [x] Host keyup explicit-ID dispatch no longer falls back by coordinates.
 - [x] Static server path traversal is rejected.
 - [x] CI native example commands avoid `cargo check --no-run`.
@@ -31,4 +32,5 @@
 - `cargo doc --workspace --no-deps --all-features`
 - `cargo build --workspace --target wasm32-unknown-unknown`
 - CLI help/build-web/serve HTTP smoke
+- Host runtime HTTP event dispatch test for child text clicks using generated DOM event IDs
 - Native examples built locally; `native_pixels` and `native_wgpu` were run with `CARGO_PROFILE_DEV_DEBUG=0` due local disk pressure.

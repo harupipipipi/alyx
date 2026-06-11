@@ -154,7 +154,7 @@ Useful local verification commands:
 ## Current deferred items
 
 - Browser deployment hardening (non-local preview deployment workflows) remains a follow-up.
-- Expanded browser-side interactive smoke coverage beyond static HTTP checks remains a follow-up.
+- Expanded browser-side interactive smoke coverage beyond generated-ID HTTP event checks remains a follow-up.
 - `app.wasm` is currently a placeholder contract file, not a real application wasm artifact.
 - Native renderers are adapter/demo coverage, not production-complete renderer implementations.
 - Additional hosted CI matrix reporting consistency is a follow-up.
