@@ -77,13 +77,7 @@ jobs:
               fi
               sleep 1
             done
-            python3 - <<'PY'
-import urllib.request
-
-for path in ("/", "/index.html"):
-    with urllib.request.urlopen(f"http://127.0.0.1:38888{path}", timeout=8) as response:
-        if response.status != 200:
-            raise SystemExit(f"unexpected status for {path}: {response.status}")
-print("CLI smoke: serve endpoints reachable")
-PY
+            curl -fsS "http://127.0.0.1:$port/" > /tmp/alyx-root.html
+            curl -fsS "http://127.0.0.1:$port/index.html" > /tmp/alyx-index.html
+            echo "CLI smoke: serve endpoints reachable"
           )
